@@ -187,4 +187,4 @@ gcloud run deploy educationxai \
 
 ## 🏆 Built for AI Seekho 2026
 
-Made with ❤️ in Pakistan 🇵🇰
+Made by **Muhammad Rizwan** with ❤️ in Pakistan 🇵🇰
