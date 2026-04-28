@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EducationXAI — AI-Powered Learning Platform</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+
+<!-- ═══ AUTH MODAL ═══════════════════════════════════════════════════════════ -->
+<div id="authModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeAuth()">✕</button>
+    <div class="auth-logo">🎓 EducationXAI</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Login -->
+    <div id="loginForm" class="auth-form">
+      <input type="email" id="loginEmail" placeholder="Email address" class="auth-input" />
+      <input type="password" id="loginPassword" placeholder="Password" class="auth-input" />
+      <button class="btn-primary full-w" onclick="doLogin()">Login</button>
+      <p class="auth-error" id="loginError"></p>
+    </div>
+
+    <!-- Signup -->
+    <div id="signupForm" class="auth-form" style="display:none">
+      <input type="text" id="signupName" placeholder="Full Name" class="auth-input" />
+      <input type="email" id="signupEmail" placeholder="Email address" class="auth-input" />
+      <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" class="auth-input" />
+      <button class="btn-primary full-w" onclick="doSignup()">Create Account</button>
+      <p class="auth-error" id="signupError"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ROADMAP MODAL ════════════════════════════════════════════════════════ -->
+<div id="roadmapModal" class="modal-overlay" style="display:none">
+  <div class="modal-box roadmap-box">
+    <button class="modal-close" onclick="document.getElementById('roadmapModal').style.display='none'">✕</button>
+    <h2 class="section-title" style="margin-bottom:1.5rem">🗺️ AI Roadmap Generator</h2>
+    <div id="roadmapContent">
+      <div class="roadmap-form">
+        <input type="text" id="roadmapGoal" placeholder="What do you want to learn? (e.g. Become a Data Scientist)" class="auth-input" />
+        <select id="roadmapLevel" class="auth-input">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+        <select id="roadmapTime" class="auth-input">
+          <option value="1 month">1 Month</option>
+          <option value="3 months">3 Months</option>
+          <option value="6 months">6 Months</option>
+          <option value="1 year">1 Year</option>
+        </select>
+        <button class="btn-primary full-w" onclick="generateRoadmap()">✨ Generate My Roadmap</button>
+      </div>
+      <div id="roadmapResult" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NAVBAR ════════════════════════════════════════════════════════════════ -->
+<header class="navbar">
+  <div class="nav-brand" onclick="loadTopic('ai')">
+    <span class="brand-icon">🎓</span>
+    <span class="brand-name">Education<span class="accent">XAI</span></span>
+  </div>
+
+  <div class="nav-search">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="globalSearch" placeholder="Search courses, topics..." class="search-input" onkeydown="handleSearch(event)" />
+    <kbd class="search-kbd">Enter</kbd>
+  </div>
+
+  <div class="nav-actions">
+    <button class="nav-btn roadmap-btn" onclick="openRoadmap()">🗺️ Roadmap</button>
+    <div id="navUser" class="nav-user" onclick="toggleUserMenu()">
+      <div class="avatar-ring">
+        <div class="avatar" id="userAvatar">?</div>
+      </div>
+    </div>
+    <div id="userMenu" class="user-menu" style="display:none">
+      <div class="user-menu-name" id="userMenuName">Guest</div>
+      <hr class="menu-divider" />
+      <button class="menu-item" onclick="viewBookmarks()">🔖 My Bookmarks</button>
+      <button class="menu-item" onclick="viewProgress()">📈 My Progress</button>
+      <hr class="menu-divider" />
+      <button class="menu-item danger" onclick="doLogout()">Sign Out</button>
+    </div>
+    <button id="loginBtn" class="btn-primary" onclick="openAuth()" style="display:none">Login</button>
+  </div>
+</header>
+
+<!-- ═══ LAYOUT ════════════════════════════════════════════════════════════════ -->
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">Browse Topics</div>
+
+    <nav class="category-nav">
+
+      <div class="cat-group">
+        <div class="cat-header" onclick="toggleCat('cs')">
+          <span class="cat-icon">💻</span>
+          <span>Computer Science</span>
+          <span class="cat-arrow" id="cs-arrow">▸</span>
+        </div>
+        <div class="cat-items" id="cs-items">
+          <button class="topic-btn" onclick="loadTopic('ai')">🤖 Artificial Intelligence</button>
+          <button class="topic-btn" onclick="loadTopic('machine-learning')">🧠 Machine Learning</button>
+          <button class="topic-btn" onclick="loadTopic('data-science')">📊 Data Science</button>
+          <button class="topic-btn" onclick="loadTopic('web-development')">🌐 Web Development</button>
+          <button class="topic-btn" onclick="loadTopic('programming')">⌨️ Programming</button>
+          <button class="topic-btn" onclick="loadTopic('databases')">🗄️ Databases</button>
+        </div>
+      </div>
+
+      <div class="cat-group">
+        <div class="cat-header" onclick="toggleCat('science')">
+          <span class="cat-icon">🔬</span>
+          <span>Science</span>
+          <span class="cat-arrow" id="science-arrow">▸</span>
+        </div>
+        <div class="cat-items" id="science-items" style="display:none">
+          <button class="topic-btn" onclick="loadTopic('physics')">⚛️ Physics</button>
+          <button class="topic-btn" onclick="loadTopic('chemistry')">🧪 Chemistry</button>
+          <button class="topic-btn" onclick="loadTopic('biology')">🧬 Biology</button>
+        </div>
+      </div>
+
+      <div class="cat-group">
+        <div class="cat-header" onclick="toggleCat('math')">
+          <span class="cat-icon">📐</span>
+          <span>Mathematics</span>
+          <span class="cat-arrow" id="math-arrow">▸</span>
+        </div>
+        <div class="cat-items" id="math-items" style="display:none">
+          <button class="topic-btn" onclick="loadTopic('algebra')">➕ Algebra</button>
+          <button class="topic-btn" onclick="loadTopic('calculus')">∫ Calculus</button>
+          <button class="topic-btn" onclick="loadTopic('statistics')">📉 Statistics</button>
+        </div>
+      </div>
+
+      <div class="cat-group">
+        <div class="cat-header" onclick="toggleCat('lang')">
+          <span class="cat-icon">🗣️</span>
+          <span>Language Learning</span>
+          <span class="cat-arrow" id="lang-arrow">▸</span>
+        </div>
+        <div class="cat-items" id="lang-items" style="display:none">
+          <button class="topic-btn" onclick="loadTopic('english')">🇬🇧 English</button>
+          <button class="topic-btn" onclick="loadTopic('ielts')">📝 IELTS</button>
+          <button class="topic-btn" onclick="loadTopic('spoken-english')">🎤 Spoken English</button>
+        </div>
+      </div>
+
+      <div class="cat-group">
+        <div class="cat-header" onclick="toggleCat('gen')">
+          <span class="cat-icon">🌱</span>
+          <span>General Learning</span>
+          <span class="cat-arrow" id="gen-arrow">▸</span>
+        </div>
+        <div class="cat-items" id="gen-items" style="display:none">
+          <button class="topic-btn" onclick="loadTopic('study-skills')">📚 Study Skills</button>
+          <button class="topic-btn" onclick="loadTopic('productivity')">⚡ Productivity</button>
+          <button class="topic-btn" onclick="loadTopic('career-guidance')">🧭 Career Guidance</button>
+        </div>
+      </div>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="roadmap-sidebar-btn" onclick="openRoadmap()">✨ Generate AI Roadmap</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Hero (shown on landing) -->
+    <section class="hero" id="heroSection">
+      <div class="hero-badge">AI Seekho 2026 🏆</div>
+      <h1 class="hero-title">Learn Smarter with <span class="accent">AI-Curated</span> Courses</h1>
+      <p class="hero-subtitle">Thousands of high-quality YouTube courses, organized by topic, ranked by quality, and enriched with AI summaries — all in one place.</p>
+      <div class="hero-actions">
+        <button class="btn-primary hero-cta" onclick="loadTopic('ai')">Explore AI Courses →</button>
+        <button class="btn-ghost" onclick="openRoadmap()">Generate My Roadmap</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">50+</span><span class="stat-label">Topics</span></div>
+        <div class="stat"><span class="stat-num">AI</span><span class="stat-label">Summaries</span></div>
+        <div class="stat"><span class="stat-num">Free</span><span class="stat-label">Forever</span></div>
+      </div>
+    </section>
+
+    <!-- Videos Section -->
+    <section class="videos-section" id="videosSection" style="display:none">
+      <div class="section-meta">
+        <div>
+          <h2 class="section-title" id="sectionTitle">AI Courses</h2>
+          <p class="section-sub" id="sectionSub">Curated, high-quality courses sorted by relevance</p>
+        </div>
+        <div class="filter-row">
+          <select class="filter-select" id="langFilter" onchange="applyFilters()">
+            <option value="">All Languages</option>
+            <option value="English">English</option>
+            <option value="Urdu">Urdu</option>
+            <option value="Hindi">Hindi</option>
+          </select>
+          <select class="filter-select" id="diffFilter" onchange="applyFilters()">
+            <option value="">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+      <div id="loadingState" class="loading-state" style="display:none">
+        <div class="spinner"></div>
+        <p>Fetching best courses...</p>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <div style="font-size:3rem">🔍</div>
+        <p>No videos found. Try a different topic.</p>
+      </div>
+    </section>
+
+    <!-- Bookmarks Section -->
+    <section id="bookmarksSection" style="display:none">
+      <h2 class="section-title">🔖 Saved Courses</h2>
+      <div class="video-grid" id="bookmarksGrid"></div>
+    </section>
+
+    <!-- Progress Section -->
+    <section id="progressSection" style="display:none">
+      <h2 class="section-title">📈 My Progress</h2>
+      <div id="progressList" class="progress-list"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Mobile sidebar toggle -->
+<button class="mob-sidebar-btn" id="mobSidebarBtn" onclick="toggleSidebar()">☰</button>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
