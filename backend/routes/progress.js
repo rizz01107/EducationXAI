@@ -1,6 +1,7 @@
 const router   = require('express').Router();
 const auth     = require('../middleware/auth');
 const Progress = require('../models/Progress');
+const { parseProgressInput } = require('../utils/validation');
 
 // GET /api/progress
 router.get('/', auth, async (req, res) => {
@@ -13,8 +14,9 @@ router.get('/', auth, async (req, res) => {
 // POST /api/progress
 router.post('/', auth, async (req, res) => {
   try {
-    const { videoId, title, topic, watched, percent } = req.body;
-    if (!videoId) return res.status(400).json({ error: 'videoId required' });
+    const { value, error } = parseProgressInput(req.body);
+    if (error) return res.status(400).json({ error });
+    const { videoId, title, topic, watched, percent } = value;
 
     const p = await Progress.findOneAndUpdate(
       { user: req.user.id, videoId },
