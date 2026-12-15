@@ -1,9 +1,10 @@
 const router  = require('express').Router();
 const jwt     = require('jsonwebtoken');
 const User    = require('../models/User');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 const sign = (user) =>
-  jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET || 'dev_secret', { expiresIn: '7d' });
+  jwt.sign({ id: user._id, email: user.email }, getJwtSecret(), { expiresIn: '7d' });
 
 // POST /api/auth/signup
 router.post('/signup', async (req, res) => {

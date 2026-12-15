@@ -16,3 +16,6 @@ jobs:
           node-version: "20"
       - name: Check JavaScript syntax
         run: find backend frontend -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run unit tests
+        working-directory: backend
+        run: npm test
